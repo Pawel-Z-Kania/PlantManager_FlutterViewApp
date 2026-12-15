@@ -30,7 +30,7 @@ class AlertBadge extends StatelessWidget {
             alert.label,
             style: TextStyle(
               color: alert.color,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
           ),

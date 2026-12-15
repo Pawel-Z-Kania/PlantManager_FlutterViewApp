@@ -16,7 +16,7 @@ class _VoltageAxisPainter extends CustomPainter {
 
   final Color color;
 
-  static const _step = 2.0;
+  static const _step = 1.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -30,8 +30,14 @@ class _VoltageAxisPainter extends CustomPainter {
       ..strokeWidth = 1;
     canvas.drawLine(Offset(0, plotTop), Offset(0, plotBottom), paint);
 
-    for (var v = 0.0; v <= historyVoltageAxisMax; v += _step) {
-      final y = plotBottom - v / historyVoltageAxisMax * plotHeight;
+    for (var v = historyVoltageAxisMin;
+        v <= historyVoltageAxisMax;
+        v += _step) {
+      final y =
+          plotBottom -
+          (v - historyVoltageAxisMin) /
+              (historyVoltageAxisMax - historyVoltageAxisMin) *
+              plotHeight;
       canvas.drawLine(Offset(0, y), Offset(4, y), paint);
       final tp = TextPainter(
         text: TextSpan(

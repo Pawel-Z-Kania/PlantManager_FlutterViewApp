@@ -8,10 +8,14 @@ import '../../domain/history_viewport.dart';
 
 const historyChartTopPadding = 24.0;
 const historyChartBottomPadding = 56.0;
-const historyAdcMax = 1024.0;
-const historyVoltageAxisMax = 8.0;
+const historyAdcMin = 100.0;
+const historyAdcMax = 800.0;
+const historyAdcStep = 100.0;
+const historyVoltageAxisMin = 2.0;
+const historyVoltageAxisMax = 4.0;
 
 const _dotsVisiblePointLimit = 40;
+const _tooltipTopOffset = 40.0; // poniżej etykiet „Brak danych”
 const _labelStyle = TextStyle(fontSize: 9);
 const _gapLabelStyle = TextStyle(
   color: Colors.white,
@@ -68,13 +72,14 @@ class HistoryChartPainter extends CustomPainter {
     final vp = viewport.value;
     final msPerPx = vp.spanMs / plot.width;
     double xOf(double t) => (t - vp.startMs) / msPerPx;
+    // Wartości spoza zakresu osi nie są przycinane; ukrywa je clipRect pola.
     double yAdc(double v) =>
         plot.bottom -
-        math.max(0.0, math.min(v, historyAdcMax)) / historyAdcMax * plot.height;
+        (v - historyAdcMin) / (historyAdcMax - historyAdcMin) * plot.height;
     double yVolt(double v) =>
         plot.bottom -
-        math.max(0.0, math.min(v, historyVoltageAxisMax)) /
-            historyVoltageAxisMax *
+        (v - historyVoltageAxisMin) /
+            (historyVoltageAxisMax - historyVoltageAxisMin) *
             plot.height;
 
     final ticks = buildTimeTicks(
@@ -133,7 +138,7 @@ class HistoryChartPainter extends CustomPainter {
   ) {
     final minor = Path();
     final major = Path();
-    for (var v = 0.0; v <= historyAdcMax; v += 256) {
+    for (var v = historyAdcMin; v <= historyAdcMax; v += historyAdcStep) {
       _addDashedH(minor, plot.left, plot.right, yAdc(v));
     }
     for (final tick in ticks) {
@@ -416,6 +421,7 @@ class HistoryChartPainter extends CustomPainter {
     final x = xOf(series.times[i]);
     if (x < plot.left || x > plot.right) return;
     final y = yAdc(series.values[i]);
+    final voltage = series.voltages[i];
 
     canvas.drawLine(
       Offset(x, plot.top),
@@ -430,11 +436,17 @@ class HistoryChartPainter extends CustomPainter {
     final label =
         '${t.day.toString().padLeft(2, '0')}.${t.month.toString().padLeft(2, '0')} '
         '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}\n'
-        '${series.values[i].toInt()} ADC';
+        '${series.values[i].toInt()} ADC'
+        '${voltage.isNaN ? '' : '\n${voltage.toStringAsFixed(2)} V'}';
     final tp = _text(label, _tooltipStyle);
     final width = tp.width + 12;
     final left = x + 8 + width <= plot.right ? x + 8 : x - 8 - width;
-    final box = Rect.fromLTWH(left, plot.top + 4, width, tp.height + 8);
+    final box = Rect.fromLTWH(
+      left,
+      plot.top + _tooltipTopOffset,
+      width,
+      tp.height + 8,
+    );
     canvas.drawRRect(
       RRect.fromRectAndRadius(box, const Radius.circular(4)),
       Paint()..color = Colors.blueGrey.shade900.withValues(alpha: 0.9),

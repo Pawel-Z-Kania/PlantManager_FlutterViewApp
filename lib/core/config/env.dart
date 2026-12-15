@@ -15,4 +15,7 @@ class Env {
     'VERCEL_API_URL',
     defaultValue: 'https://plant-manager-server-backend.vercel.app',
   );
+
+  /// Bez wartości domyślnej, żeby sekret nie trafił do repozytorium; podaj go przez --dart-define.
+  static const apiSecretKey = String.fromEnvironment('API_SECRET_KEY');
 }

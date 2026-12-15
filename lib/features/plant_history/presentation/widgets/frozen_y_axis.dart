@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'history_chart_painter.dart';
 
 class FrozenYAxis extends StatelessWidget {
   const FrozenYAxis({
@@ -43,8 +44,7 @@ class _FrozenYAxisPainter extends CustomPainter {
   final int dryCalibration;
   final Color textColor;
 
-  static const _maxValue = 1024.0;
-  static const _interval = 256.0;
+  static const _range = historyAdcMax - historyAdcMin;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -59,8 +59,10 @@ class _FrozenYAxisPainter extends CustomPainter {
       ..strokeWidth = 1;
     canvas.drawLine(Offset(axisX, plotTop), Offset(axisX, plotBottom), axisPaint);
 
-    for (var value = 0.0; value <= _maxValue; value += _interval) {
-      final y = plotBottom - (value / _maxValue * plotHeight);
+    for (var value = historyAdcMin;
+        value <= historyAdcMax;
+        value += historyAdcStep) {
+      final y = plotBottom - ((value - historyAdcMin) / _range * plotHeight);
       canvas.drawLine(Offset(axisX - 4, y), Offset(axisX, y), axisPaint);
       _drawLabel(canvas, size, value.toInt().toString(), y, textColor);
     }
@@ -86,8 +88,8 @@ class _FrozenYAxisPainter extends CustomPainter {
     double plotTop,
     double plotHeight,
   ) {
-    if (value < 0 || value > _maxValue) return;
-    final y = plotTop + (1 - value / _maxValue) * plotHeight;
+    if (value < historyAdcMin || value > historyAdcMax) return;
+    final y = plotTop + (1 - (value - historyAdcMin) / _range) * plotHeight;
     _drawLabel(canvas, size, label, y, color);
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../plant_history/data/history_repository.dart';
 import '../../plant_history/presentation/plant_history_screen.dart';
 import '../domain/plant_pot.dart';
 import '../domain/plant_type.dart';
@@ -64,6 +65,7 @@ class PlantListScreen extends ConsumerWidget {
     }
     if (!context.mounted) return;
 
+    final messenger = ScaffoldMessenger.of(context);
     showPlantSettingsSheet(context, plant, plantTypes, (name, dry, wet, plantType) async {
       try {
         await ref
@@ -73,6 +75,21 @@ class PlantListScreen extends ConsumerWidget {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Błąd zapisu: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }, onDeleteHistory: () async {
+      try {
+        await ref.read(plantsProvider.notifier).deleteHistory(plant.boardId);
+        messenger.showSnackBar(const SnackBar(content: Text('Historia usunięta')));
+      } catch (e) {
+        // Przy 404 lista jest już odświeżana, a arkusz zamyka się i wraca do niej.
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              e is HistoryDeleteException ? e.message : 'Nie udało się usunąć historii: $e',
+            ),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     });

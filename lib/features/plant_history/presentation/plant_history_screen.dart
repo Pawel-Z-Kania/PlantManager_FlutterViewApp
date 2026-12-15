@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../plant_list/domain/plant_pot.dart';
@@ -6,6 +7,9 @@ import 'widgets/history_chart.dart';
 
 class PlantHistoryScreen extends ConsumerWidget {
   const PlantHistoryScreen({super.key, required this.plant});
+
+  static const _chartHeightFraction = 0.8;
+  static const _minChartHeight = 240.0;
 
   final PlantPot plant;
 
@@ -35,19 +39,33 @@ class PlantHistoryScreen extends ConsumerWidget {
                 ? _buildErrorState(controller, state.error!)
                 : state.measurements.isEmpty
                 ? const Center(child: Text('Brak danych dla wybranego okresu'))
-                : HistoryChart(
-                    data: state.measurements,
-                    wetCalibration: plant.wetCalibration,
-                    dryCalibration: plant.dryCalibration,
-                    loadedFrom: state.loadedFrom!,
-                    loadedTo: state.loadedTo!,
-                    earliestAllowed: state.loadedTo!.subtract(historyMaxDepth),
-                    fallbackExpectedInterval: plant.intervalMinutes != null
-                        ? Duration(minutes: plant.intervalMinutes!)
-                        : null,
-                    isLoadingOlder: state.isLoadingOlder,
-                    hasMoreOlderData: state.hasMoreOlderData,
-                    onNeedOlderData: controller.loadOlder,
+                : LayoutBuilder(
+                    builder: (context, constraints) => Align(
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        height: math.max(
+                          _minChartHeight,
+                          constraints.maxHeight * _chartHeightFraction,
+                        ),
+                        child: HistoryChart(
+                          data: state.measurements,
+                          wetCalibration: plant.wetCalibration,
+                          dryCalibration: plant.dryCalibration,
+                          loadedFrom: state.loadedFrom!,
+                          loadedTo: state.loadedTo!,
+                          earliestAllowed: state.loadedTo!.subtract(
+                            historyMaxDepth,
+                          ),
+                          fallbackExpectedInterval:
+                              plant.intervalMinutes != null
+                              ? Duration(minutes: plant.intervalMinutes!)
+                              : null,
+                          isLoadingOlder: state.isLoadingOlder,
+                          hasMoreOlderData: state.hasMoreOlderData,
+                          onNeedOlderData: controller.loadOlder,
+                        ),
+                      ),
+                    ),
                   ),
           ),
         ],

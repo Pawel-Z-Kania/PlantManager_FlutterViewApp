@@ -47,3 +47,6 @@ app.*.map.json
 
 # Local AI agent guidance (intentionally not shared through Git)
 /AGENTS.md
+
+# Local --dart-define-from-file with API_SECRET_KEY
+/env.json
